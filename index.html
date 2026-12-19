@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Grimoire — your cozy 3D book reader</title>
+    <meta name="description" content="Import your PDFs and read them in a realistic 3D book with warm lighting and soft music." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%236b4f35'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23e9dcc3' font-family='Georgia'%3EG%3C/text%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <div class="bg-fireflies" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+
+    <!-- ============ AUTH VIEW ============ -->
+    <section id="authView" class="view auth-view">
+      <!-- Landing hero (Originkit Hero 64, adapted) -->
+      <div class="hero-64">
+        <section class="hero" aria-label="Grimoire landing">
+          <header class="nav">
+            <a class="logo" href="#authCardWrap">Grimoire</a>
+            <nav class="links" aria-label="Primary">
+              <a href="#authCardWrap" class="active">Library</a>
+              <a href="#authCardWrap">Reader</a>
+              <a href="#authCardWrap">Light &amp; Music</a>
+              <a href="#authCardWrap">About</a>
+            </nav>
+            <a class="btn btn-sm" href="#authCardWrap" id="landingNavCta">Start reading</a>
+          </header>
+
+          <div class="copy">
+            <h1>Read by <span>sunset light.</span></h1>
+            <p>Drop in any PDF and Grimoire turns it into a quiet place to read — warm lamplight, soft page-turns, rain or piano in the background, or your own Spotify playlist.</p>
+            <div class="landing-ctas">
+              <a class="btn btn-lg" href="#authCardWrap" id="landingStartBtn">Start reading <span aria-hidden="true">→</span></a>
+              <button class="btn-link" id="landingGuestBtn" type="button">Continue as guest</button>
+            </div>
+          </div>
+
+          <div class="scene" aria-hidden="true">
+            <div id="meadowHost" class="meadow-host"></div>
+            <div class="fade"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Glass sign-in modal (opens from landing CTAs) -->
+      <div id="authModal" class="auth-modal hidden" role="dialog" aria-modal="true" aria-label="Sign in to Grimoire">
+        <div class="auth-modal-backdrop" id="authModalBackdrop"></div>
+        <div class="auth-modal-panel">
+          <button id="authModalClose" class="auth-modal-close" aria-label="Close sign-in">✕</button>
+          <div class="auth-card-wrap" id="authCardWrap">
+          <div id="authCard" class="auth-card">
+            <!-- Sign in -->
+            <form id="signinForm" class="auth-form" novalidate>
+              <p class="auth-form-eyebrow">Welcome back</p>
+              <h2>Sign in</h2>
+              <p class="auth-sub">Your library and bookmarks are waiting.</p>
+              <label>Email<input id="siEmail" type="email" autocomplete="email" placeholder="you@example.com" required /></label>
+              <label>Password<input id="siPassword" type="password" autocomplete="current-password" placeholder="Your password" required /></label>
+              <p id="signinError" class="form-error" role="alert"></p>
+              <button class="btn-primary" type="submit">Open my library →</button>
+              <button id="demoBtn" class="btn-ghost" type="button">✦ Use the demo account</button>
+              <p class="auth-switch">New to Grimoire? <button type="button" class="text-link" data-goto="signup">Create an account</button></p>
+            </form>
+
+            <!-- Sign up -->
+            <form id="signupForm" class="auth-form hidden" novalidate>
+              <p class="auth-form-eyebrow">Begin your story</p>
+              <h2>Create account</h2>
+              <p class="auth-sub">Free, local to this browser — no server, no uploads.</p>
+              <label>Your name<input id="suName" type="text" autocomplete="name" placeholder="e.g. Aanya Sharma" required /></label>
+              <label>Email<input id="suEmail" type="email" autocomplete="email" placeholder="you@example.com" required /></label>
+              <div class="field-row">
+                <label>Password<input id="suPassword" type="password" autocomplete="new-password" placeholder="Min. 6 characters" required /></label>
+                <label>Confirm<input id="suConfirm" type="password" autocomplete="new-password" placeholder="Repeat it" required /></label>
+              </div>
+              <p id="signupError" class="form-error" role="alert"></p>
+              <button class="btn-primary" type="submit">Create my library →</button>
+              <p class="auth-switch">Already have an account? <button type="button" class="text-link" data-goto="signin">Sign in</button></p>
+            </form>
+          </div>
+
+          <button id="guestBtn" class="guest-btn">Just reading for now — <strong>continue as guest</strong></button>
+          <p class="guest-note">Guests can read one book for this session. Signing up saves it, your page and bookmarks.</p>
+          <p class="local-note">🔒 v1 accounts live only in this browser (passwords hashed). Real cross-device accounts arrive with a future backend.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ LIBRARY VIEW ============ -->
+    <section id="appView" class="view hidden">
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark">G</span><span>Grimoire</span></div>
+        <div class="topbar-search">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input id="searchInput" type="search" placeholder="Search your library" aria-label="Search your library" />
+        </div>
+        <div class="topbar-actions">
+          <span id="guestBadge" class="badge badge-guest hidden">Guest</span>
+          <span id="userChip" class="user-chip"></span>
+          <button id="logoutBtn" class="btn-outline">Sign out</button>
+        </div>
+      </header>
+
+      <div class="library-layout">
+        <aside class="lib-sidebar">
+          <nav class="lib-nav" aria-label="Library filters">
+            <button class="nav-item active" data-filter="all">All Books <span class="nav-count" id="countAll">0</span></button>
+            <button class="nav-item" data-filter="reading">In Progress <span class="nav-count" id="countReading">0</span></button>
+            <button class="nav-item" data-filter="finished">Finished <span class="nav-count" id="countFinished">0</span></button>
+            <button class="nav-item" data-filter="bookmarks">Bookmarked <span class="nav-count" id="countBookmarks">0</span></button>
+          </nav>
+          <div class="lib-sidebar-note">
+            <strong>Stored on this device</strong>
+            <p>Your PDFs never leave this browser — they live in IndexedDB on this PC.</p>
+            <button class="btn-outline sample-btn">✦ Try the sample book</button>
+          </div>
+        </aside>
+
+        <main class="library-main">
+          <div class="shelf-head">
+            <div>
+              <h1 id="libraryGreeting">Your library</h1>
+              <p id="libraryStats" class="library-stats"></p>
+            </div>
+            <select id="sortSelect" aria-label="Sort books">
+              <option value="recent">Recently added</option>
+              <option value="title">Title A–Z</option>
+              <option value="progress">Most progress</option>
+            </select>
+          </div>
+
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Import PDF books">
+            <input id="fileInput" type="file" accept="application/pdf,.pdf" multiple hidden />
+            <div class="dropzone-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+            </div>
+            <div class="dropzone-text">
+              <strong>Drag &amp; drop PDFs here</strong>
+              <span>or <u>click to browse</u> — stored only in this browser, never uploaded</span>
+            </div>
+          </div>
+
+          <div id="booksGrid" class="books-grid"></div>
+          <div id="emptyState" class="empty-state hidden">
+            <div class="empty-book" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V4a2 2 0 00-2-2H6.5A2.5 2.5 0 004 4.5v15z"/><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"/></svg>
+            </div>
+            <h2>No books yet</h2>
+            <p>Import a PDF to start reading by lamplight — or try the built-in sample book first.</p>
+            <div class="empty-actions">
+              <button id="emptyImportBtn" class="btn-primary">Import a PDF</button>
+              <button class="btn-outline sample-btn">✦ Try the sample book</button>
+            </div>
+          </div>
+        </main>
+      </div>
+
+      <footer class="app-footer">
+        <span class="footer-brand">Grimoire</span>
+        <span>Books are stored in IndexedDB on this device — clearing site data removes them, so keep your PDFs backed up.</span>
+      </footer>
+    </section>
+
+    <!-- ============ READER VIEW ============ -->
+    <section id="readerView" class="view reader-view hidden">
+      <header class="reader-topbar">
+        <button id="readerBackBtn" class="btn-outline btn-back">← Library</button>
+        <div class="reader-title-wrap">
+          <h2 id="readerTitle">Book</h2>
+          <p id="readerPageLabel">Page 1</p>
+        </div>
+        <div class="reader-actions">
+          <button id="railToggleBtn" class="icon-btn" title="Show / hide page sidebar" aria-label="Toggle page sidebar">☰</button>
+          <button id="modeBtn" class="icon-btn" title="Toggle single page / two-page spread" aria-label="Toggle page mode">📑</button>
+          <button id="tiltBtn" class="icon-btn tilt-btn active" title="Toggle the 3D slant" aria-label="Toggle 3D slant">3D</button>
+          <select id="turnModeSelect" class="turn-mode-select" title="Page turn mode" aria-label="Page turn mode">
+            <option value="slide">Slide</option>
+            <option value="flip">Flip 3D</option>
+            <option value="scroll">Scroll</option>
+          </select>
+          <button id="zoomOutBtn" class="icon-btn" title="Zoom out" aria-label="Zoom out">−</button>
+          <button id="zoomFitBtn" class="icon-btn zoom-fit" title="Fit to screen">Fit</button>
+          <button id="zoomInBtn" class="icon-btn" title="Zoom in" aria-label="Zoom in">+</button>
+          <button id="bookmarkBtn" class="icon-btn" title="Bookmark this page" aria-label="Bookmark this page">🔖</button>
+          <button id="lightBtn" class="icon-btn" title="Reading light" aria-label="Reading light">💡</button>
+          <button id="musicBtn" class="icon-btn" title="Music" aria-label="Music">🎵</button>
+        </div>
+      </header>
+
+      <div class="reader-main" id="readerMain">
+        <!-- Left page rail -->
+        <aside id="sideRail" class="side-rail">
+          <div class="rail-head">
+            <h3>Pages</h3>
+            <button id="railHideBtn" class="icon-btn small" title="Hide sidebar" aria-label="Hide sidebar">‹</button>
+          </div>
+          <label class="rail-progress-label">Progress <span id="railProgressText">0%</span></label>
+          <input id="progressSlider" type="range" min="1" max="1" value="1" />
+          <div class="goto-row">
+            <span>Go to page</span>
+            <input id="gotoPageInput" type="number" min="1" value="1" />
+            <button id="gotoPageBtn" class="btn-outline small">Go</button>
+          </div>
+          <div id="thumbsGrid" class="thumbs-grid"></div>
+          <h3 class="rail-subhead">Bookmarks</h3>
+          <div id="bookmarkList" class="bookmark-list"><p class="muted">No bookmarks yet. Tap 🔖 while reading.</p></div>
+          <p class="rail-hint">Tip: drag the page corner, click a page edge, swipe, or use ← →.</p>
+        </aside>
+        <button id="railShowBtn" class="rail-show-btn hidden" title="Show pages sidebar">☰ Pages</button>
+
+        <!-- Book stage -->
+        <div id="stageWrap" class="stage-wrap">
+          <div class="stage-glow" aria-hidden="true"></div>
+          <div id="scrollView" class="scroll-view hidden" aria-label="Continuous scroll pages"></div>
+          <div id="bookPerspective" class="book-perspective">
+            <div id="book" class="book">
+              <div id="pageLeft" class="page-face page-left">
+                <img id="imgLeft" alt="Left page" draggable="false" />
+                <div class="page-blank hidden"><span>❧</span></div>
+                <div class="page-tint"></div>
+                <span class="page-number" id="numLeft"></span>
+              </div>
+              <div id="pageRight" class="page-face page-right">
+                <img id="imgRight" alt="Right page" draggable="false" />
+                <div class="page-blank hidden"><span>❧</span></div>
+                <div class="page-tint"></div>
+                <span class="page-number" id="numRight"></span>
+              </div>
+              <div id="flipSheet" class="flip-sheet hidden">
+                <div id="curlLayer" class="curl-layer"></div>
+                <div class="flip-shade"></div>
+              </div>
+              <div id="slideLayer" class="slide-layer hidden">
+                <div class="slide-face slide-left">
+                  <img id="imgSlideLeft" alt="" draggable="false" />
+                  <div class="page-blank hidden"><span>❧</span></div>
+                  <div class="page-tint"></div>
+                </div>
+                <div class="slide-face slide-right">
+                  <img id="imgSlideRight" alt="" draggable="false" />
+                  <div class="page-blank hidden"><span>❧</span></div>
+                  <div class="page-tint"></div>
+                </div>
+              </div>
+              <div id="castLeft" class="cast-shadow cast-left" aria-hidden="true"></div>
+              <div id="castRight" class="cast-shadow cast-right" aria-hidden="true"></div>
+              <div class="book-spine-shadow" aria-hidden="true"></div>
+              <button id="edgePrev" class="edge-btn edge-prev" aria-label="Previous pages">‹</button>
+              <button id="edgeNext" class="edge-btn edge-next" aria-label="Next pages">›</button>
+            </div>
+          </div>
+          <p id="readerHint" class="reader-hint">Drag the corner, tap the edges, or press ← → to turn the page</p>
+          <div class="reader-progress"><div id="readerProgressBar"></div></div>
+          <div id="readerLoading" class="reader-loading hidden"><div class="spinner"></div><span>Opening your book…</span></div>
+        </div>
+
+        <!-- Right control panel (lighting / music) -->
+        <aside id="controlPanel" class="control-panel hidden">
+          <div class="panel-head">
+            <div class="panel-tabs">
+              <button class="panel-tab active" data-panel="light">💡 Light</button>
+              <button class="panel-tab" data-panel="music">🎵 Music</button>
+            </div>
+            <button id="panelCloseBtn" class="icon-btn small" aria-label="Close panel">✕</button>
+          </div>
+
+          <div id="panelLight" class="panel-body">
+            <h3>Reading light</h3>
+            <p class="panel-note">Change the page tint and the glow around your book.</p>
+            <div id="lightPresets" class="light-presets"></div>
+            <label class="custom-light">
+              <span>Custom glow</span>
+              <input id="customLightColor" type="color" value="#e8c88f" />
+            </label>
+          </div>
+
+          <div id="panelMusic" class="panel-body hidden">
+            <h3>Music</h3>
+            <p class="panel-note">Soft sounds generated live in your browser (rain noise + warm ambient pads).</p>
+            <label class="music-row"><span>🌧️ Rain</span><input id="rainToggle" type="checkbox" /></label>
+            <label class="music-row"><span>🌅 Soft music</span><input id="softMusicToggle" type="checkbox" /></label>
+            <label class="music-row"><span>📄 Page-turn sound</span><input id="pageSoundToggle" type="checkbox" checked /></label>
+            <label class="music-row"><span>Volume</span><input id="musicVolume" type="range" min="0" max="100" value="70" /></label>
+            <hr />
+            <h4>Your Spotify playlist</h4>
+            <p class="panel-note">Paste a public Spotify playlist, album or track link — it plays right here.</p>
+            <div class="spotify-row">
+              <input id="spotifyUrl" type="url" placeholder="https://open.spotify.com/playlist/…" />
+              <button id="spotifyLoadBtn" class="btn-outline small">Load</button>
+            </div>
+            <p id="spotifyError" class="form-error"></p>
+            <div id="spotifyMount" class="spotify-mount"><p class="muted">No playlist loaded yet.</p></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Guest gate modal -->
+    <div id="gateModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-icon">🔐</div>
+        <h2 id="gateTitle">Save this book?</h2>
+        <p id="gateText">Guests can read for this session, but saving books, progress and bookmarks needs a free local account. Sign up and this book comes with you.</p>
+        <div class="modal-actions">
+          <button id="gateSignupBtn" class="btn-primary">Create free account</button>
+          <button id="gateSigninBtn" class="btn-outline">Sign in</button>
+          <button id="gateCloseBtn" class="btn-ghost">Continue as guest</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirm modal -->
+    <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <h2 id="confirmTitle">Are you sure?</h2>
+        <p id="confirmText"></p>
+        <div class="modal-actions">
+          <button id="confirmYesBtn" class="btn-danger">Yes</button>
+          <button id="confirmNoBtn" class="btn-outline">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
